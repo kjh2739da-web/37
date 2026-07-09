@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>설교 암기 도우미 | Sermon Memorizer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" type="image/png" href="logo.png">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+  <!-- App Container -->
+  <div class="app-layout">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo.png" alt="Sermon Memorizer Logo" class="logo-img">
+        </div>
+        <div class="brand-text">
+          <h1>설교 암기</h1>
+          <span>Sermon Memorizer</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <button class="nav-item active" id="btn-nav-library">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/></svg>
+          <span>설교 보관함</span>
+        </button>
+        <button class="nav-item" id="btn-nav-study">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5.89 12.5L12 15.82l6.11-3.32L12 9.18 5.89 12.5z"/></svg>
+          <span>암기 학습</span>
+        </button>
+        <button class="nav-item" id="btn-nav-stats">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55 0-.1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+          <span>학습 통계</span>
+        </button>
+        <a href="structure.html" class="nav-item" style="text-decoration: none;">
+          <svg class="nav-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M16 17v2H2v-2h14zm0-6v2H2v-2h14zm4-6v2H2V5h18zm-2 7.5l4-2.5v5l-4-2.5z"/></svg>
+          <span>구조 마인드맵</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="oneui-switch-wrapper">
+          <span class="switch-label">다크 모드</span>
+          <label class="oneui-switch">
+            <input type="checkbox" id="oneui-sidebar-checkbox" checked>
+            <span class="oneui-slider"></span>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      
+      <!-- Section 1: Library View -->
+      <section id="section-library" class="view-panel active">
+        <header class="section-header">
+          <div>
+            <h2>설교 보관함</h2>
+            <p>나의 설교 목록을 관리하고 학습할 본문을 선택하세요.</p>
+          </div>
+          <button class="btn btn-primary" id="btn-open-add-modal">
+            <svg class="btn-icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            새 설교 등록
+          </button>
+        </header>
+
+        <div class="search-bar-container">
+          <input type="text" id="search-sermon" placeholder="설교 제목 또는 내용 검색...">
+        </div>
+
+        <div class="sermon-grid" id="sermon-list">
+          <!-- Sermon Cards will be dynamically injected here -->
+        </div>
+      </section>
+
+      <!-- Section 2: Study View -->
+      <section id="section-study" class="view-panel">
+        <header class="section-header">
+          <div class="study-sermon-info">
+            <span class="badge" id="study-badge">학습 대기</span>
+            <h2 id="study-sermon-title">학습할 설교를 선택해주세요</h2>
+            <p id="study-sermon-desc">설교 보관함에서 설교를 선택하거나 아래의 샘플을 불러오세요.</p>
+          </div>
+        </header>
+
+        <!-- No Sermon Selected Placeholder -->
+        <div id="no-sermon-placeholder" class="placeholder-card">
+          <div class="placeholder-icon">📖</div>
+          <h3>선택된 설교가 없습니다</h3>
+          <p>아래에서 추천 성경 구절로 연습을 바로 시작하거나 보관함으로 이동해보세요.</p>
+          <div class="sample-loader-buttons">
+            <button class="btn btn-outline sample-load-btn" data-sample="psalm23">시편 23편</button>
+            <button class="btn btn-outline sample-load-btn" data-sample="lordsprayer">주기도문</button>
+            <button class="btn btn-outline sample-load-btn" data-sample="romans12">로마서 12장 1~2절</button>
+          </div>
+        </div>
+
+        <!-- Active Study Workspace -->
+        <div id="study-workspace" class="study-workspace hidden">
+          <!-- Paragraph Selector Navigation -->
+          <div class="paragraph-navigator">
+            <button class="btn btn-icon-only" id="btn-prev-para" title="이전 문단">
+              <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <div class="paragraph-index-container">
+              <span class="para-label-name" id="current-para-name">서론</span>
+              <span class="current-para-index" id="current-para-num">1</span>
+              <span class="separator">/</span>
+              <span class="total-para-count" id="total-para-num">1</span>
+              <span class="para-label">문단</span>
+            </div>
+            <button class="btn btn-icon-only" id="btn-next-para" title="다음 문단">
+              <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+          </div>
+
+          <!-- Section Mastery Progress Bar -->
+          <div class="section-mastery-container glass-panel">
+            <div class="mastery-label-row">
+              <span>암기 완성도: <strong id="section-mastery-percent">0%</strong></span>
+              <span>학습 횟수: <strong id="section-study-count">0회</strong></span>
+            </div>
+            <div class="mastery-bar-container">
+              <div class="mastery-bar-fill" id="section-mastery-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Transition Hint Previous Sentence -->
+          <div id="transition-hint-prev" class="transition-hint-box prev hidden"></div>
+
+          <!-- Main Text Display Box -->
+          <div class="text-display-card glass-panel" id="study-text-display-card">
+            <div class="card-options">
+              <button class="btn-text-size font-style-toggle-btn" id="btn-font-toggle" title="명조/고딕 서체 전환" style="font-weight: normal; font-family: 'Nanum Myeongjo', serif; width: auto; padding: 0 10px;">명조</button>
+              <select class="stage-theme-select-dropdown" id="stage-theme-select" title="무대 테마 선택">
+                <option value="midnight">🌌 Midnight</option>
+                <option value="holy">⛪ Holy Gold</option>
+                <option value="forest">🌿 Forest Peace</option>
+                <option value="neon">⚡ Neon Tech</option>
+              </select>
+              <button class="btn-text-size" id="btn-decrease-font" title="글자 작게">A-</button>
+              <button class="btn-text-size" id="btn-increase-font" title="글자 크게">A+</button>
+              <button class="btn-focus-mode" id="btn-focus-toggle" title="몰입 모드">
+                <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+              </button>
+            </div>
+            <div class="sermon-text-area" id="sermon-text-view">
+              <!-- Interactive content depending on mode -->
+            </div>
+          </div>
+
+          <!-- Transition Hint Next Sentence -->
+          <div id="transition-hint-next" class="transition-hint-box next hidden"></div>
+
+          <!-- Transition Hint Toggle Switch -->
+          <div class="study-structure-toolbar">
+            <div class="oneui-switch-wrapper structure-toggle-wrapper">
+              <span class="switch-label">🔗 문단 연결 다리 힌트 (직전/직후 문장 노출)</span>
+              <label class="oneui-switch mini-switch">
+                <input type="checkbox" id="transition-hint-toggle-checkbox">
+                <span class="oneui-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sermon Flow Minimap -->
+          <div class="sermon-flow-minimap glass-panel" id="sermon-flow-minimap">
+            <!-- Dynamic nodes will be injected here by app.js -->
+          </div>
+
+          <!-- Mode Tab Control -->
+          <div class="mode-tabs-container">
+            <div class="mode-tabs">
+              <button class="mode-tab active" data-mode="read">
+                <span class="mode-icon">📖</span>
+                <span class="mode-name">읽기/듣기</span>
+              </button>
+              <button class="mode-tab" data-mode="hide">
+                <span class="mode-icon">👁️‍🗨️</span>
+                <span class="mode-name">가리기</span>
+              </button>
+              <button class="mode-tab" data-mode="firstletter">
+                <span class="mode-icon">💡</span>
+                <span class="mode-name">첫글자</span>
+              </button>
+              <button class="mode-tab" data-mode="typing">
+                <span class="mode-icon">⌨️</span>
+                <span class="mode-name">타이핑</span>
+              </button>
+              <button class="mode-tab" data-mode="voice">
+                <span class="mode-icon">🎙️</span>
+                <span class="mode-name">녹음확인</span>
+              </button>
+              <button class="mode-tab" data-mode="ted">
+                <span class="mode-icon">🗣️</span>
+                <span class="mode-name">테드 발표</span>
+              </button>
+              <button class="mode-tab" data-mode="palace">
+                <span class="mode-icon">🏰</span>
+                <span class="mode-name">기억의 궁전</span>
+              </button>
+              <button class="mode-tab" data-mode="cardnews">
+                <span class="mode-icon">🎴</span>
+                <span class="mode-name">카드뉴스</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Panel Container -->
+          <div class="mode-control-panel glass-panel">
+            
+            <!-- Read Mode Controls -->
+            <div class="mode-panel active" id="panel-mode-read">
+              <div class="audio-control-wrapper">
+                <button class="btn btn-success" id="btn-play-tts">
+                  <svg class="btn-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  음성으로 읽어주기 (TTS)
+                </button>
+                <button class="btn btn-outline hidden" id="btn-stop-tts">
+                  <svg class="btn-icon" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                  일시정지
+                </button>
+                <div class="tts-speed-selector">
+                  <label for="tts-speed">재생 속도:</label>
+                  <select id="tts-speed">
+                    <option value="0.8">느리게 (0.8x)</option>
+                    <option value="1.0" selected>보통 (1.0x)</option>
+                    <option value="1.2">조금 빠르게 (1.2x)</option>
+                    <option value="1.5">빠르게 (1.5x)</option>
+                  </select>
+                </div>
+              </div>
+              <p class="mode-instruction">눈으로 글을 따라가며 TTS 목소리와 함께 천천히 소리 내어 읽어보세요.</p>
+            </div>
+
+            <!-- Hide Mode Controls -->
+            <div class="mode-panel" id="panel-mode-hide">
+              <div class="slider-wrapper">
+                <div class="slider-labels">
+                  <span>모두 보임</span>
+                  <span class="slider-val-display"><strong id="hide-percent-display">30</strong>% 가림</span>
+                  <span>모두 가림</span>
+                </div>
+                <input type="range" id="hide-slider" min="0" max="100" step="10" value="30">
+              </div>
+              <p class="mode-instruction">
+                무작위로 단어가 가려집니다. 가려진 <strong>박스를 클릭</strong>하면 힌트 단어가 나타납니다.
+              </p>
+            </div>
+
+            <!-- First Letter Mode Controls -->
+            <div class="mode-panel" id="panel-mode-firstletter">
+              <div class="toggle-wrapper">
+                <button class="btn btn-outline" id="btn-toggle-jamo">자음만 보기 (예: ㅌㅊㅇ)</button>
+                <button class="btn btn-outline active" id="btn-toggle-syllable">첫 글자만 보기 (예: 태__)</button>
+              </div>
+              <p class="mode-instruction">
+                단어의 첫 글자(또는 자음)만 남고 나머지는 숨겨집니다. 첫 글자를 힌트 삼아 전체 단어를 연상해 보세요.
+              </p>
+            </div>
+
+            <!-- Typing Mode Controls -->
+            <div class="mode-panel" id="panel-mode-typing">
+              <div class="typing-workspace">
+                <textarea id="typing-input" placeholder="본문을 직접 타이핑하여 암기율을 검사해보세요... (입력을 시작하면 실시간으로 비교가 진행됩니다)"></textarea>
+                <div class="typing-stats-row">
+                  <div class="accuracy-indicator">
+                    <span class="label">정확도:</span>
+                    <span class="value" id="accuracy-value">0%</span>
+                  </div>
+                  <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="accuracy-progress" style="width: 0%"></div>
+                  </div>
+                  <button class="btn btn-icon-only reset-btn" id="btn-reset-typing" title="재시작">
+                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <p class="mode-instruction">타이핑 화면의 글자가 실시간으로 원문과 대조되며, 올바른 흐름이면 초록색, 틀리면 빨간색으로 화면에 힌트가 반짝입니다.</p>
+            </div>
+
+            <!-- Voice Mode Controls -->
+            <div class="mode-panel" id="panel-mode-voice">
+              <div class="voice-controls">
+                <button class="btn btn-record" id="btn-record-voice">
+                  <span class="record-pulse"></span>
+                  <span class="record-text">녹음 시작</span>
+                </button>
+                <button class="btn btn-outline hidden" id="btn-stop-record">
+                  녹음 중지
+                </button>
+                <div class="audio-player-wrapper hidden" id="audio-playback-container">
+                  <span class="audio-label">내 녹음 듣기:</span>
+                  <audio id="audio-playback" controls></audio>
+                </div>
+              </div>
+              <p class="mode-instruction">마이크 권한을 허용하고 설교를 소리 내어 외워 보세요. 녹음 후 들어보며 누락되거나 틀린 단어를 확인해 보세요.</p>
+            </div>
+
+            <!-- TED Presentation Mode Controls -->
+            <div class="mode-panel" id="panel-mode-ted">
+              <div class="ted-workspace">
+                <!-- Dual Timer layout -->
+                <div class="ted-timers-row">
+                  <div class="ted-timer-card">
+                    <span class="timer-card-label">⏱️ 섹션 소요시간</span>
+                    <strong class="timer-card-value" id="ted-section-time">00:00</strong>
+                  </div>
+                  <div class="ted-timer-card">
+                    <span class="timer-card-label">🕒 전체 설교 남은시간 (목표: 35분)</span>
+                    <div class="total-time-wrapper">
+                      <strong class="timer-card-value" id="ted-total-time">35:00</strong>
+                      <div class="total-timer-progress">
+                        <div class="total-timer-fill" id="ted-total-progress-fill" style="width: 100%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Action Controls -->
+                <div class="ted-controls-row">
+                  <button class="btn btn-primary" id="btn-start-ted">발표 시작</button>
+                  <button class="btn btn-outline hidden" id="btn-pause-ted">일시정지</button>
+                  <button class="btn btn-outline" id="btn-reset-ted">초기화</button>
+                  <button class="btn btn-success hidden" id="btn-finish-ted">발표 종료</button>
+                </div>
+
+                <!-- Self Assessment Form (Hidden until finished) -->
+                <div class="self-assessment-card glass-panel hidden" id="ted-self-assessment">
+                  <h4>발표 자가 진단</h4>
+                  <p>이번 섹션 발표를 마친 자신을 평가해 보세요. 평가 완료 시 성취도가 상승합니다.</p>
+                  <div class="rating-criteria-list">
+                    <div class="rating-item">
+                      <span>내용 암기 정확도:</span>
+                      <div class="stars-rating" data-criteria="accuracy">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                      </div>
+                    </div>
+                    <div class="rating-item">
+                      <span>전달력 및 아이콘택트:</span>
+                      <div class="stars-rating" data-criteria="delivery">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                      </div>
+                    </div>
+                    <div class="rating-item">
+                      <span>스피치 페이스 (속도):</span>
+                      <div class="stars-rating" data-criteria="pacing">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                      </div>
+                    </div>
+                  </div>
+                  <button class="btn btn-success" id="btn-submit-assessment">평가 완료 & 성취도 기록</button>
+                </div>
+              </div>
+              <p class="mode-instruction">화면에 제시된 발표 키워드(또는 첫 글자 단서)를 보면서 35분 목표 시간에 맞추어 실전처럼 청중을 보며 설교해 보세요.</p>
+            </div>
+
+            <!-- Palace Mode Controls (V6 Mnemonic Palace) -->
+            <div class="mode-panel" id="panel-mode-palace">
+              <div class="palace-workspace">
+                <span class="palace-section-label">🏛️ 기억의 궁전 (위치 연상 기법)</span>
+                
+                <!-- Dynamic Rooms Visual Grid -->
+                <div class="palace-grid" id="palace-rooms-grid">
+                  <!-- Generated dynamically by app.js -->
+                </div>
+
+                <!-- Mnemonic Details Box (Loci Objects Table + Story Notebook) -->
+                <div class="palace-detail-card glass-panel">
+                  <div class="palace-detail-header">
+                    <span class="active-room-title" id="palace-room-title">🚪 제 1방: 현관 (서론 연상)</span>
+                  </div>
+
+                  <!-- Objects Association Table -->
+                  <div class="loci-table-container">
+                    <h5>방 안의 사물과 키워드 연결 (Loci Objects)</h5>
+                    <div class="loci-list" id="loci-objects-list">
+                      <!-- Dynamically rendered -->
+                    </div>
+                  </div>
+
+                  <!-- Absurd Story Notebook -->
+                  <div class="story-notebook-container">
+                    <h5>스토리 체이닝 연상 노트 (Absurd Chaining Story)</h5>
+                    <p class="story-tip">💡 황당하고 우스꽝스러우며 오감이 가미된 이야기일수록 10배 더 쉽게 외워집니다!</p>
+                    <textarea class="story-notebook-textarea" id="palace-story-textarea" placeholder="여기에 사물들과 키워드를 연결하는 재미있고 이상한 이야기를 자유롭게 적어보세요..."></textarea>
+                    <div style="display: flex; gap: 10px; align-self: flex-end; margin-top: 10px; width: 100%; justify-content: flex-end;">
+                      <button type="button" class="btn btn-outline btn-sm" id="btn-auto-palace-story" style="width: auto; padding: 6px 16px;">🤖 자동 스토리 생성</button>
+                      <button type="button" class="btn btn-primary btn-sm" id="btn-save-palace-story" style="width: auto; padding: 6px 16px;">💾 스토리 및 단서 저장</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="mode-instruction">가상 공간의 물체(Loci)에 설교 키워드를 묶어 황당한 이야기를 머릿속으로 상상해 보세요. 공간을 차례로 걷는 것만으로도 전체 설교 흐름이 선명히 기억납니다.</p>
+            </div>
+
+            <!-- Card News Mode Panel (V7.2) -->
+            <div class="mode-panel" id="panel-mode-cardnews">
+              <div class="cardnews-workspace" style="display: flex; flex-direction: column; gap: 20px; padding: 10px 0;">
+                <span class="palace-section-label">🎴 스마트 카드뉴스 연상 슬라이드</span>
+                
+                <!-- Card News Interactive Slide Container -->
+                <div id="cardnews-slide-container" style="width: 100%; display: flex; justify-content: center; align-items: center; min-height: 400px; perspective: 1000px;">
+                  <!-- Rendered dynamically by app.js -->
+                </div>
+                
+                <!-- Card News Slider Controls -->
+                <div style="display: flex; justify-content: space-between; align-items: center; max-width: 480px; margin: 0 auto; width: 100%; gap: 16px;">
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-cardnews-prev" style="flex: 1; padding: 10px; font-size: 0.85rem; border-radius: 12px;">◀ 이전 단계</button>
+                  <span style="font-weight: 800; font-size: 0.95rem; color: var(--text-primary); text-align: center; min-width: 80px;" id="cardnews-slide-counter">1 / 5</span>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-cardnews-next" style="flex: 1; padding: 10px; font-size: 0.85rem; border-radius: 12px;">다음 단계 ▶</button>
+                </div>
+              </div>
+              <p class="mode-instruction">카드뉴스의 색상과 사물 체인 연결 구조를 번갈아 보며 스마트폰 화면을 탭하여 단계별 흐름을 머릿속에 각인시키세요.</p>
+            </div>
+
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div class="study-action-footer">
+            <button class="btn btn-outline" id="btn-back-to-list">
+              <svg class="btn-icon" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+              보관함 목록으로
+            </button>
+            <button class="btn btn-success" id="btn-complete-study">
+              <svg class="btn-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+              이 문단 암기 완료!
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Statistics / Settings View -->
+      <section id="section-stats" class="view-panel">
+        <header class="section-header">
+          <div>
+            <h2>학습 통계 및 설정</h2>
+            <p>나의 암기 훈련 성과를 돌아보고 설정을 조정하세요.</p>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <!-- Stat Card 1 -->
+          <div class="stat-card glass-panel">
+            <div class="stat-icon-wrapper blue">🔥</div>
+            <div class="stat-info">
+              <span class="stat-title">연속 학습일</span>
+              <strong class="stat-value" id="stat-streak">0일</strong>
+              <p class="stat-desc">쉬지 않고 매일 매일 성장하고 있습니다.</p>
+            </div>
+          </div>
+          <!-- Stat Card 2 -->
+          <div class="stat-card glass-panel">
+            <div class="stat-icon-wrapper green">✓</div>
+            <div class="stat-info">
+              <span class="stat-title">총 암기한 문단 수</span>
+              <strong class="stat-value" id="stat-completed-paras">0개</strong>
+              <p class="stat-desc">체계적으로 암기를 완수한 문단들입니다.</p>
+            </div>
+          </div>
+          <!-- Stat Card 3 -->
+          <div class="stat-card glass-panel">
+            <div class="stat-icon-wrapper amber">⏱️</div>
+            <div class="stat-info">
+              <span class="stat-title">오늘의 암기 시간</span>
+              <strong class="stat-value" id="stat-time-spent">0분</strong>
+              <p class="stat-desc">오늘 암기 연습에 집중한 순수 시간입니다.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-container glass-panel">
+          <h3>🔧 응용 프로그램 설정</h3>
+          <div class="setting-item">
+            <div class="setting-desc">
+              <strong>다크 모드</strong>
+              <p>삼성 원 UI 스타일의 어두운 화면 테마를 사용합니다.</p>
+            </div>
+            <label class="oneui-switch">
+              <input type="checkbox" id="oneui-settings-checkbox" checked>
+              <span class="oneui-slider"></span>
+            </label>
+          </div>
+          <div class="setting-item">
+            <div class="setting-desc">
+              <strong>암기 축하 효과 선택</strong>
+              <p>100% 완전 암기 시 나타날 애니메이션 스타일을 변경합니다.</p>
+            </div>
+            <select class="celebration-select-dropdown" id="celebration-style-select">
+              <option value="confetti">🎉 오색 종이 꽃가루</option>
+              <option value="spark">✨ 금빛 불꽃 스파클</option>
+              <option value="fireflies">🧚 반딧불이 숲의 댄스</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <div class="setting-desc">
+              <strong>학습 데이터 리셋</strong>
+              <p class="warning-text">주의: 보관함에 등록된 모든 설교 및 학습 기록이 삭제되며 초기 상태로 복구됩니다.</p>
+            </div>
+            <button class="btn btn-danger" id="btn-reset-data">모든 데이터 삭제</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Add/Edit Sermon Modal -->
+  <div class="modal-overlay" id="sermon-modal">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="modal-title">새 설교 등록</h3>
+        <button class="btn-close-modal" id="btn-close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="sermon-form">
+          <input type="hidden" id="edit-sermon-id" value="">
+          <div class="form-group">
+            <label for="sermon-title-input">설교 및 성경 구절 제목</label>
+            <input type="text" id="sermon-title-input" required placeholder="예: 시편 23편, 2026 주일 대예배 설교 등">
+          </div>
+          <div class="form-group">
+            <label for="sermon-desc-input">설명 또는 날짜/참조 (선택)</label>
+            <input type="text" id="sermon-desc-input" placeholder="예: 2026-07-05 설교 요약, 다윗의 시 등">
+          </div>
+          <div class="form-group">
+            <label>작성 모드</label>
+            <div class="write-mode-selector">
+              <button type="button" class="btn btn-outline active" id="btn-write-free">자유 줄글 입력</button>
+              <button type="button" class="btn btn-outline" id="btn-write-structured">서론-본론-결론 구조화 입력</button>
+            </div>
+          </div>
+          <div class="form-group" id="free-content-container">
+            <label for="sermon-content-input">본문 전체 내용</label>
+            <textarea id="sermon-content-input" placeholder="암기할 설교문이나 성경 본문 전체를 입력하거나 붙여넣으세요.
+엔터(줄바꿈) 두 번을 기준으로 문단이 자동으로 분할됩니다.
+
+예시:
+첫 번째 문단입니다. 여호와는 나의 목자시니...
+
+두 번째 문단입니다. 그가 나를 푸른 풀밭에 누이시며..."></textarea>
+          </div>
+          <div class="structured-content-container hidden" id="structured-content-container">
+            <div class="structured-section-input">
+              <h4>서론 (Introduction)</h4>
+              <textarea id="sermon-intro-input" placeholder="서론 내용을 작성하세요..."></textarea>
+              <input type="text" id="sermon-intro-keywords" placeholder="서론 발표 단서/키워드 (쉼표로 구분, 예: 목자, 부족함, 인도)">
+            </div>
+            <div class="structured-section-input">
+              <h4>본론 1 (Body 1)</h4>
+              <textarea id="sermon-body1-input" placeholder="본론 1 내용을 작성하세요..."></textarea>
+              <input type="text" id="sermon-body1-keywords" placeholder="본론 1 발표 단서/키워드">
+            </div>
+            <div class="structured-section-input">
+              <h4>본론 2 (Body 2)</h4>
+              <textarea id="sermon-body2-input" placeholder="본론 2 내용을 작성하세요..."></textarea>
+              <input type="text" id="sermon-body2-keywords" placeholder="본론 2 발표 단서/키워드">
+            </div>
+            <div class="structured-section-input">
+              <h4>본론 3 (Body 3)</h4>
+              <textarea id="sermon-body3-input" placeholder="본론 3 내용을 작성하세요..."></textarea>
+              <input type="text" id="sermon-body3-keywords" placeholder="본론 3 발표 단서/키워드">
+            </div>
+            <div class="structured-section-input">
+              <h4>결론 (Conclusion)</h4>
+              <textarea id="sermon-conclusion-input" placeholder="결론 내용을 작성하세요..."></textarea>
+              <input type="text" id="sermon-conclusion-keywords" placeholder="결론 발표 단서/키워드">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="btn-cancel-sermon">취소</button>
+            <button type="submit" class="btn btn-primary">저장하기</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- App Main Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

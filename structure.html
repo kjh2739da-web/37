@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>설교 구조 마인드맵 시각화 도구</title>
+  <!-- Google Fonts Outfit & Nanum Myeongjo -->
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0a0e17;
+      --bg-surface: rgba(22, 28, 45, 0.6);
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #3e76ec;
+      
+      --intro-color: #3e76ec;
+      --body1-color: #34c759;
+      --body2-color: #a855f7;
+      --body3-color: #ff9500;
+      --conclusion-color: #ff3b30;
+      
+      --transition-normal: 0.3s;
+      --font-outfit: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-outfit);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 24px;
+      line-height: 1.6;
+    }
+
+    /* Glassmorphism panel styling */
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding: 20px 24px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all var(--transition-normal) ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(62, 118, 236, 0.3);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-secondary);
+      box-shadow: none;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    select {
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Layout Split */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1100px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Mind Map Flow Panel */
+    .mindmap-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Horizontal Flow Pipeline */
+    .pipeline-container {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 10px 0;
+      position: relative;
+    }
+
+    .room-node-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: 20px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all var(--transition-normal) ease-in-out;
+      position: relative;
+    }
+
+    .room-node-card:hover {
+      transform: scale(1.01);
+      background-color: rgba(255, 255, 255, 0.03);
+    }
+
+    .room-node-card.active {
+      box-shadow: 0 4px 20px rgba(255, 255, 255, 0.05);
+    }
+
+    .room-node-card.active#node-0 { border-color: var(--intro-color); box-shadow: 0 4px 20px rgba(62, 118, 236, 0.15); }
+    .room-node-card.active#node-1 { border-color: var(--body1-color); box-shadow: 0 4px 20px rgba(52, 199, 89, 0.15); }
+    .room-node-card.active#node-2 { border-color: var(--body2-color); box-shadow: 0 4px 20px rgba(168, 85, 247, 0.15); }
+    .room-node-card.active#node-3 { border-color: var(--body3-color); box-shadow: 0 4px 20px rgba(255, 149, 0, 0.15); }
+    .room-node-card.active#node-4 { border-color: var(--conclusion-color); box-shadow: 0 4px 20px rgba(255, 59, 48, 0.15); }
+
+    .node-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .node-room-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .node-section-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+
+    /* Color themes for badges */
+    .badge-intro { background-color: rgba(62, 118, 236, 0.15); color: var(--intro-color); }
+    .badge-body1 { background-color: rgba(52, 199, 89, 0.15); color: var(--body1-color); }
+    .badge-body2 { background-color: rgba(168, 85, 247, 0.15); color: var(--body2-color); }
+    .badge-body3 { background-color: rgba(255, 149, 0, 0.15); color: var(--body3-color); }
+    .badge-conclusion { background-color: rgba(255, 59, 48, 0.15); color: var(--conclusion-color); }
+
+    /* Branching grid inside room node */
+    .loci-branches {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .loci-branches {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .branch-leaf {
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .branch-furniture {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .branch-arrow {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .branch-keyword {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    /* Connecting arrow in pipeline */
+    .pipeline-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      height: 12px;
+    }
+
+    /* Detailed Side Panel */
+    .details-panel {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .details-section-header {
+      border-bottom: 1.5px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 8px;
+    }
+
+    .details-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .details-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Detail Blocks */
+    .detail-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detail-block h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .detail-content-box {
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1.5px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .text-display-box {
+      font-family: 'Outfit', -apple-system, sans-serif;
+    }
+
+    .text-display-box.font-serif {
+      font-family: 'Nanum Myeongjo', serif;
+      font-weight: 700;
+    }
+
+    .story-box {
+      border-left: 3px solid var(--accent);
+      background-color: rgba(62, 118, 236, 0.04);
+      font-style: italic;
+    }
+
+    /* Detailed Loci list in details panel */
+    .details-loci-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .details-loci-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .details-loci-furn {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      min-width: 90px;
+    }
+
+    .details-loci-arrow {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .details-loci-kw {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 90px;
+    }
+
+    .details-loci-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    /* Bridge Hints styling */
+    .details-bridge-hint {
+      background-color: rgba(255, 255, 255, 0.01);
+      border: 1.5px dashed var(--border-color);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Font Selector Style */
+    .font-style-toggle {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .font-style-toggle:hover {
+      color: var(--text-primary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sibling Header -->
+  <header class="glass-panel">
+    <h1>📊 설교 구조 마인드맵 & 연상 흐름</h1>
+    
+    <div class="header-actions">
+      <!-- Sermon Selector -->
+      <select id="sermon-selector">
+        <!-- Dynamically loaded -->
+      </select>
+      
+      <!-- Back to Memorizer -->
+      <a href="index.html" class="btn">
+        <svg style="width:18px;height:18px;" viewBox="0 0 24 24"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        암기 학습기 돌아가기
+      </a>
+    </div>
+  </header>
+
+  <!-- Split Screen Dashboard -->
+  <div class="app-layout">
+    
+    <!-- Left Panel: Interactive Mind-Map -->
+    <div class="glass-panel mindmap-panel">
+      <div class="panel-header">
+        <span class="panel-title">🏛️ 기억의 궁전 5대 공간 연상 마인드맵 (한눈에 보기)</span>
+      </div>
+
+      <!-- Flow Pipeline -->
+      <div class="pipeline-container" id="pipeline-container">
+        <!-- Room Nodes will render dynamically here -->
+      </div>
+    </div>
+
+    <!-- Right Panel: Detailed Active Node Inspection -->
+    <div class="glass-panel details-panel">
+      <div class="details-section-header">
+        <div class="details-subtitle" id="details-room-badge">현관 ➔ 서론</div>
+        <div class="details-title" id="details-room-name">🚪 1번방: 현관</div>
+      </div>
+
+      <!-- Sermon Text Section -->
+      <div class="detail-block">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4>원문 본문 문단</h4>
+          <button class="font-style-toggle" id="btn-font-toggle">명조체로 보기</button>
+        </div>
+        <div class="detail-content-box text-display-box" id="details-paragraph-text">
+          <!-- Text -->
+        </div>
+      </div>
+
+      <!-- Loci Details List -->
+      <div class="detail-block">
+        <h4>이 방의 사물과 연상 키워드 (Loci Objects)</h4>
+        <div class="details-loci-list" id="details-loci-list">
+          <!-- Loci details list -->
+        </div>
+      </div>
+
+      <!-- Absurd Peg Story Chaining -->
+      <div class="detail-block">
+        <h4>연상 스토리 체이닝 (Mnemonic Story Chaining)</h4>
+        <div class="detail-content-box story-box" id="details-story-box">
+          <!-- Story -->
+        </div>
+      </div>
+
+      <!-- Transition Bridges -->
+      <div class="detail-block">
+        <h4>문단 전후 연결 다리 힌트 (Transition Bridges)</h4>
+        <div class="details-bridge-hint" id="details-bridge-box">
+          <!-- Bridge details -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Constants matching app.js
+    const PALACE_ROOMS = [
+      { name: '현관', icon: '🚪', furniture: ['🚪 현관문', '👞 신발장', '👣 발판 매트', '🌂 우산꽂이'] },
+      { name: '작은방', icon: '🧸', furniture: ['🛏️ 싱글 침대', '📚 공부 책상', '🪟 작은 창문', '🧸 서랍장'] },
+      { name: '주방', icon: '🍳', furniture: ['🍳 식탁', '🧴 기름병/양념통', '🥤 싱크대 수전', '🧊 냉장고'] },
+      { name: '큰방', icon: '🛏️', furniture: ['🛏️ 부부 침대', '💄 화장대 거울', '📺 안방 TV', '👗 장롱 문'] },
+      { name: '베란다', icon: '🪴', furniture: ['🪴 베란다 화분', '🧺 세탁기', '☀️ 빨래 건조대', '🪟 큰 유리창'] }
+    ];
+
+    const SAMPLE_SERMONS = [
+      {
+        id: 'sample-psalm23',
+        title: '시편 23편 (다윗의 시)',
+        description: '하나님이 우리의 목자되심을 고백하는 구약의 대표적 시편 구절입니다.',
+        type: 'structured',
+        paragraphs: [
+          '여호와는 나의 목자시니 내게 부족함이 없으리로다. 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다.',
+          '내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다.',
+          '내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다.',
+          '주께서 내 원수의 목전에서 내게 상을 차려 주시고 기름을 내 머리에 부으셨으니 내 잔이 넘치나이다.',
+          '내 평생에 선하심과 인자하심이 반드시 나를 따르리니 내가 여호와의 집에 영원히 살리로다.'
+        ],
+        keywords: [
+          '목자, 부족함, 푸른 풀밭, 물가 인도',
+          '영혼 소생, 자기 이름, 의의 길',
+          '사망 골짜기, 두려움 없음, 주와 함께, 지팡이 막대기',
+          '원수의 목전, 상을 차림, 기름 부음, 잔이 넘침',
+          '선하심 인자하심, 반드시 따름, 여호와의 집, 영원'
+        ],
+        lociStories: [
+          "현관문(🚪)을 열었더니 목자가 양을 안고 들어왔다. 그가 신발장(👞)에 신발을 정리하는데 자리가 아주 넉넉하여 부족함이 없었다. 발을 디딘 매트(👣)는 초록빛 푸른 풀밭으로 펼쳐졌고, 옆에 있는 우산꽂이(🌂)에서 시원한 생수가 흘러나와 목마른 나를 물가로 인도했다.",
+          "작은방의 싱글 침대(🛏️)에 걸터앉았더니 온몸이 시원해지며 영혼이 소생되는 기분이었다. 공부 책상(📚)에 앉아 책을 펴자 내 이름(자기 이름)이 첫 장에 대문짝만하게 쓰여 있었고, 작은 창문(🪟)을 열어 밖을 보니 카펫처럼 쫙 뻗은 의의 길이 그려져 있어, 서랍장(🧸)에서 꺼낸 축복의 운동화를 신고 그 길을 걸어갔다.",
+          "주방 식탁(🍳) 밑을 내려다보니 깊고 어두운 사망의 음침한 골짜기가 보였다. 하지만 식탁 위 기름병(🧴)의 성령의 기름 덕분에 아무것도 해를 두려워하지 않았고, 싱크대 수전(🥤)이 길쭉한 지팡이와 막대기처럼 나를 든든하게 받쳐주어 냉장고(🧊)에서 시원한 위로의 음료를 꺼내 마시듯 마음을 안위하셨다.",
+          "큰방의 넓은 부부 침대(🛏️) 앞에 내 원수들이 주르륵 묶인 채(원수의 목전) 서 있었다. 나는 개의치 않고 화장대 거울(💄)을 보며 머리에 넘치도록 거룩한 기름을 부었고, 안방 TV(📺)를 켜서 내 축복의 잔이 콸콸 흘러넘치는 모습을 방송으로 즐기며, 장롱 문(👗)을 열어 푸짐하게 차려진 황금 밥상을 꺼내 보였다.",
+          "베란다로 나가 화분(🪴) 속 싱그러운 나무들을 보니 하나님의 선하심과 인자하심이 느껴졌다. 세탁기(🧺)는 쉼 없이 웅웅 돌며 내 평생 반드시 복이 따를 것을 약속했고, 빨래 건조대(☀️) 위에는 여호와의 집의 모습이 그려진 웅장한 깃발이 펄럭였으며, 베란다의 투명한 큰 유리창(🪟) 너머 하늘을 보며 그 성전에 영원히 살 것을 다짐했다."
+        ],
+        lociObjects: [
+          [
+            { furniture: '🚪 현관문', keyword: '목자', desc: '현관문을 열자마자 어린 양을 품에 안은 목자가 들어옵니다.' },
+            { furniture: '👞 신발장', keyword: '부족함', desc: '신발이 넘쳐나서 신발장에 넣을 공간이 전혀 부족함이 없습니다.' },
+            { furniture: '👣 발판 매트', keyword: '푸른 풀밭', desc: '현관 매트가 밟는 순간 싱그러운 초록색 푸른 풀밭으로 변합니다.' },
+            { furniture: '🌂 우산꽂이', keyword: '물가 인도', desc: '우산에서 흐른 물이 우산꽂이 바닥에 시냇물가를 이루어 나를 인도합니다.' }
+          ],
+          [
+            { furniture: '🛏️ 싱글 침대', keyword: '영혼 소생', desc: '침대에 드러눕는 순간 피로가 다 날아가며 내 영혼이 소생됩니다.' },
+            { furniture: '📚 공부 책상', keyword: '자기 이름', desc: '책상 위에 내 이름 석 자(자기 이름)가 대문짝만하게 쓰여 있습니다.' },
+            { furniture: '🪟 작은 창문', keyword: '의의 길', desc: '작은 창문 밖으로 내가 똑바로 걸어가야 할 빛나는 의의 길이 보입니다.' },
+            { furniture: '🧸 서랍장', keyword: '인도하심', desc: '서랍장에서 축복의 신발을 꺼내어 신으며 나를 인도하시는 주를 봅니다.' }
+          ],
+          [
+            { furniture: '🍳 식탁', keyword: '사망 골짜기', desc: '식탁 아래 어두운 그림자가 마치 사망의 음침한 골짜기처럼 보입니다.' },
+            { furniture: '🧴 기름병/양념통', keyword: '두려움 없음', desc: '기름병의 성령의 기름 덕분에 어떤 해나 위험이 와도 두려움이 없습니다.' },
+            { furniture: '🥤 싱크대 수전', keyword: '지팡이 막대기', desc: '길쭉한 수전 손잡이가 나를 인도하고 지켜줄 지팡이와 막대기 같습니다.' },
+            { furniture: '🧊 냉장고', keyword: '안위하심', desc: '냉장고에서 시원한 위로의 음료를 꺼내 마시듯 마음을 평안히 안위하십니다.' }
+          ],
+          [
+            { furniture: '🛏️ 부부 침대', keyword: '원수의 목전', desc: '침대 맞은편에 밧줄로 묶인 원수가 서서 내 밥상을 바라보고 있습니다.' },
+            { furniture: '💄 화장대 거울', keyword: '기름 부음', desc: '화장대 거울을 보며 머리에 흘러넘치도록 거룩한 축복의 기름을 붓습니다.' },
+            { furniture: '📺 안방 TV', keyword: '잔이 넘침', desc: 'TV 화면 속에서 잔에 물이 넘치도록 채워 콸콸 쏟아지는 방송이 나옵니다.' },
+            { furniture: '👗 장롱 문', keyword: '상 차림', desc: '장롱 문을 여니 원수 앞에서 나를 위해 푸짐하게 차려진 상이 등장합니다.' }
+          ],
+          [
+            { furniture: '🪴 베란다 화분', keyword: '선하심 인자하심', desc: '화분 속 파릇파릇한 화초들을 보며 하나님의 선하심과 인자하심을 느낍니다.' },
+            { furniture: '🧺 세탁기', keyword: '평생/반드시', desc: '세탁기가 웅웅 힘차게 돌며 평생 동안 반드시 주님이 동행하심을 상징합니다.' },
+            { furniture: '☀️ 빨래 건조대', keyword: '여호와의 집', desc: '건조대에 여호와의 웅장한 집(성전) 모습이 그려진 새 옷이 걸려 있습니다.' },
+            { furniture: '🪟 큰 유리창', keyword: '영원히 삶', desc: '큰 창 너머 펼쳐진 맑은 하늘을 보며 여호와의 성전에 영원히 살 것을 고백합니다.' }
+          ]
+        ]
+      }
+    ];
+
+    // Global state
+    let sermons = [];
+    let currentSermonId = '';
+    let activeNodeIndex = 0;
+    let fontStyle = 'sans'; // 'sans' or 'serif'
+
+    const el = {
+      sermonSelector: document.getElementById('sermon-selector'),
+      pipelineContainer: document.getElementById('pipeline-container'),
+      detailsRoomBadge: document.getElementById('details-room-badge'),
+      detailsRoomName: document.getElementById('details-room-name'),
+      detailsParagraphText: document.getElementById('details-paragraph-text'),
+      detailsLociList: document.getElementById('details-loci-list'),
+      detailsStoryBox: document.getElementById('details-story-box'),
+      detailsBridgeBox: document.getElementById('details-bridge-box'),
+      btnFontToggle: document.getElementById('btn-font-toggle')
+    };
+
+    function init() {
+      loadSermons();
+      setupSelectors();
+      setupEventListeners();
+      renderMindMap();
+      inspectNode(0);
+    }
+
+    // Split text into exactly 5 proportional parts intelligently (Intro, Body 1-3, Conclusion)
+    function splitTextIntoExactly5Parts(text) {
+      text = (text || '').trim();
+      if (!text) {
+        return [
+          '(서론 본문 내용이 비어 있습니다. 등록을 수정해 주세요.)',
+          '(본론 1 본문 내용이 비어 있습니다.)',
+          '(본론 2 본문 내용이 비어 있습니다.)',
+          '(본론 3 본문 내용이 비어 있습니다.)',
+          '(결론 본문 내용이 비어 있습니다.)'
+        ];
+      }
+
+      // Try to split by double lines first
+      let paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(p => p);
+
+      if (paragraphs.length === 5) {
+        return paragraphs;
+      }
+
+      // If paragraphs count is different, split by sentence boundaries proportionally into 5 parts
+      const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(s => s);
+
+      if (sentences.length >= 5) {
+        const parts = [];
+        const baseCount = Math.floor(sentences.length / 5);
+        const remainder = sentences.length % 5;
+        let currentIdx = 0;
+        
+        for (let i = 0; i < 5; i++) {
+          const count = baseCount + (i < remainder ? 1 : 0);
+          parts.push(sentences.slice(currentIdx, currentIdx + count).join(' '));
+          currentIdx += count;
+        }
+        return parts;
+      }
+
+      // If sentences count is less than 5, split by space words
+      const words = text.split(/\s+/).filter(w => w);
+      if (words.length >= 5) {
+        const parts = [];
+        const baseCount = Math.floor(words.length / 5);
+        const remainder = words.length % 5;
+        let currentIdx = 0;
+        
+        for (let i = 0; i < 5; i++) {
+          const count = baseCount + (i < remainder ? 1 : 0);
+          parts.push(words.slice(currentIdx, currentIdx + count).join(' '));
+          currentIdx += count;
+        }
+        return parts;
+      }
+
+      // Fallback: pad with placeholders
+      const parts = [...paragraphs];
+      while (parts.length < 5) {
+        parts.push('(학습 문단 부족: 본문 내용을 입력하고 수정해 주세요.)');
+      }
+      return parts.slice(0, 5);
+    }
+
+    // Load sermons from local storage with 5-section schema migration enforcement
+    function loadSermons() {
+      const stored = localStorage.getItem('sermons');
+      if (stored) {
+        sermons = JSON.parse(stored);
+        sermons.forEach(s => {
+          // 1. Enforce exactly 5 paragraphs using splitTextIntoExactly5Parts
+          const combinedText = (s.paragraphs || []).join('\n\n').trim();
+          s.paragraphs = splitTextIntoExactly5Parts(combinedText);
+
+          // 2. Adjust keywords and parallel arrays to exactly 5 items
+          const adjustLength = (arr, defaultValue) => {
+            if (!arr) arr = [];
+            let temp = [...arr];
+            if (temp.length < 5) {
+              while (temp.length < 5) temp.push(defaultValue);
+            } else if (temp.length > 5) {
+              temp = temp.slice(0, 5);
+            }
+            return temp;
+          };
+
+          s.keywords = adjustLength(s.keywords, '');
+          s.lociStories = adjustLength(s.lociStories, '');
+
+          // 3. Backfill predefined items if this is a sample sermon loaded from localStorage
+          if (s.id === 'sample-psalm23' && (!s.lociStories[1] || !s.lociStories[1].includes("작은방"))) {
+            s.lociStories = [...SAMPLE_SERMONS[0].lociStories];
+            s.lociObjects = JSON.parse(JSON.stringify(SAMPLE_SERMONS[0].lociObjects));
+            return;
+          }
+          if (s.id === 'sample-lordsprayer' && (!s.lociStories[1] || !s.lociStories[1].includes("작은방"))) {
+            s.lociStories = [...SAMPLE_SERMONS[1].lociStories];
+            s.lociObjects = JSON.parse(JSON.stringify(SAMPLE_SERMONS[1].lociObjects));
+            return;
+          }
+
+          // 4. Populate or update lociObjects to match the new 5 rooms and furniture
+          if (!s.lociObjects) s.lociObjects = [];
+          for (let idx = 0; idx < 5; idx++) {
+            const roomInfo = PALACE_ROOMS[idx];
+            const paraKeywords = s.keywords[idx] 
+              ? s.keywords[idx].split(',').map(k => k.trim()).filter(k => k) 
+              : [];
+
+            if (!s.lociObjects[idx] || s.lociObjects[idx].length !== roomInfo.furniture.length) {
+              s.lociObjects[idx] = roomInfo.furniture.map((furn, fIdx) => {
+                const kw = paraKeywords[fIdx] || '';
+                return {
+                  furniture: furn,
+                  keyword: kw,
+                  desc: kw ? `'${kw}' 단서를 이 위치에 결합하여 연상해 보세요.` : '여기에 직접 키워드 단서를 결합하여 외워보세요.'
+                };
+              });
+            } else {
+              // Heal furniture names to matching V6.1 Korean apartment style
+              s.lociObjects[idx].forEach((obj, fIdx) => {
+                if (roomInfo.furniture[fIdx] && obj.furniture !== roomInfo.furniture[fIdx]) {
+                  obj.furniture = roomInfo.furniture[fIdx];
+                }
+              });
+            }
+          }
+        });
+      } else {
+        sermons = [...SAMPLE_SERMONS];
+      }
+
+      currentSermonId = sermons[0] ? sermons[0].id : '';
+    }
+
+    function setupSelectors() {
+      el.sermonSelector.innerHTML = '';
+      sermons.forEach(s => {
+        const option = document.createElement('option');
+        option.value = s.id;
+        option.textContent = s.title;
+        el.sermonSelector.appendChild(option);
+      });
+
+      if (currentSermonId) {
+        el.sermonSelector.value = currentSermonId;
+      }
+    }
+
+    function setupEventListeners() {
+      el.sermonSelector.addEventListener('change', (e) => {
+        currentSermonId = e.target.value;
+        activeNodeIndex = 0;
+        renderMindMap();
+        inspectNode(0);
+      });
+
+      el.btnFontToggle.addEventListener('click', () => {
+        fontStyle = fontStyle === 'sans' ? 'serif' : 'sans';
+        if (fontStyle === 'serif') {
+          el.detailsParagraphText.classList.add('font-serif');
+          el.btnFontToggle.textContent = '고딕체로 보기';
+        } else {
+          el.detailsParagraphText.classList.remove('font-serif');
+          el.btnFontToggle.textContent = '명조체로 보기';
+        }
+      });
+    }
+
+    // Dynamic mindmap pipeline rendering
+    function renderMindMap() {
+      el.pipelineContainer.innerHTML = '';
+      const sermon = sermons.find(s => s.id === currentSermonId);
+      if (!sermon) return;
+
+      const isStructured = sermon.type === 'structured' && sermon.paragraphs.length === 5;
+      const sectionNames = isStructured 
+        ? ['서론 (Intro)', '본론 1 (Body 1)', '본론 2 (Body 2)', '본론 3 (Body 3)', '결론 (Conclusion)']
+        : Array.from({ length: sermon.paragraphs.length }, (_, i) => `문단 ${i + 1}`);
+
+      const badgeClasses = isStructured
+        ? ['badge-intro', 'badge-body1', 'badge-body2', 'badge-body3', 'badge-conclusion']
+        : Array.from({ length: sermon.paragraphs.length }, (_, i) => `badge-gen-${i % 5}`);
+
+      sermon.paragraphs.forEach((_, idx) => {
+        const roomInfo = PALACE_ROOMS[idx % PALACE_ROOMS.length];
+        const rawKws = sermon.keywords ? (sermon.keywords[idx] || '') : '';
+        const keywordsArray = rawKws.split(',').map(k => k.trim()).filter(k => k);
+        const roomLociList = sermon.lociObjects && sermon.lociObjects[idx] ? sermon.lociObjects[idx] : [];
+
+        // Room Node Container
+        const nodeCard = document.createElement('div');
+        nodeCard.className = `room-node-card ${idx === activeNodeIndex ? 'active' : ''}`;
+        nodeCard.id = `node-${idx}`;
+        
+        // Node Header Meta
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'node-meta';
+        metaDiv.innerHTML = `
+          <span class="node-room-title">${roomInfo.icon} ${idx + 1}. ${roomInfo.name}</span>
+          <span class="node-section-badge ${badgeClasses[idx] || 'badge-intro'}">${sectionNames[idx]}</span>
+        `;
+        nodeCard.appendChild(metaDiv);
+
+        // Loci Branches grid
+        const branchesDiv = document.createElement('div');
+        branchesDiv.className = 'loci-branches';
+        
+        roomInfo.furniture.forEach((f, fIdx) => {
+          const mappedObj = roomLociList[fIdx] || { furniture: f, keyword: keywordsArray[fIdx] || '' };
+          const leaf = document.createElement('div');
+          leaf.className = 'branch-leaf';
+          leaf.innerHTML = `
+            <span class="branch-furniture">${escapeHTML(mappedObj.furniture)}</span>
+            <span class="branch-arrow">➔</span>
+            <span class="branch-keyword">${escapeHTML(mappedObj.keyword || '(없음)')}</span>
+          `;
+          branchesDiv.appendChild(leaf);
+        });
+        
+        nodeCard.appendChild(branchesDiv);
+
+        // Click selection binding
+        nodeCard.addEventListener('click', () => {
+          document.querySelectorAll('.room-node-card').forEach(c => c.classList.remove('active'));
+          nodeCard.classList.add('active');
+          inspectNode(idx);
+        });
+
+        el.pipelineContainer.appendChild(nodeCard);
+
+        // Draw pipeline arrow connection if not the last node
+        if (idx < sermon.paragraphs.length - 1) {
+          const arrow = document.createElement('div');
+          arrow.className = 'pipeline-arrow';
+          arrow.innerHTML = '⬇️';
+          el.pipelineContainer.appendChild(arrow);
+        }
+      });
+    }
+
+    // Inspect single node details in right panel
+    function inspectNode(idx) {
+      activeNodeIndex = idx;
+      const sermon = sermons.find(s => s.id === currentSermonId);
+      if (!sermon) return;
+
+      const roomInfo = PALACE_ROOMS[idx % PALACE_ROOMS.length];
+      const isStructured = sermon.type === 'structured' && sermon.paragraphs.length === 5;
+      const sectionName = isStructured 
+        ? ['서론', '본론 1', '본론 2', '본론 3', '결론'][idx]
+        : `문단 ${idx + 1}`;
+
+      // Left column visual active state synch
+      document.querySelectorAll('.room-node-card').forEach((c, cIdx) => {
+        c.classList.toggle('active', cIdx === idx);
+      });
+
+      // Update right panel headers
+      el.detailsRoomBadge.textContent = `${roomInfo.name} ➔ ${sectionName}`;
+      el.detailsRoomName.textContent = `${roomInfo.icon} 제 ${idx + 1}방: ${roomInfo.name} 공간`;
+
+      // Update text
+      const paraText = sermon.paragraphs[idx] || '';
+      el.detailsParagraphText.textContent = paraText;
+
+      // Update Loci details list
+      el.detailsLociList.innerHTML = '';
+      const roomLociList = sermon.lociObjects && sermon.lociObjects[idx] ? sermon.lociObjects[idx] : [];
+      const rawKws = sermon.keywords ? (sermon.keywords[idx] || '') : '';
+      const keywordsArray = rawKws.split(',').map(k => k.trim()).filter(k => k);
+
+      roomInfo.furniture.forEach((f, fIdx) => {
+        const item = roomLociList[fIdx] || { furniture: f, keyword: keywordsArray[fIdx] || '', desc: '키워드를 사물에 엮어 기억해 보세요.' };
+        const row = document.createElement('div');
+        row.className = 'details-loci-item';
+        row.innerHTML = `
+          <span class="details-loci-furn">${escapeHTML(item.furniture)}</span>
+          <span class="details-loci-arrow">➔</span>
+          <span class="details-loci-kw">${escapeHTML(item.keyword || '(단서 없음)')}</span>
+          <span class="details-loci-desc">${escapeHTML(item.desc || '연상 단서를 이 공간에 놓아 결합해 보세요.')}</span>
+        `;
+        el.detailsLociList.appendChild(row);
+      });
+
+      // Update Mnemonic Story
+      const storyText = sermon.lociStories && sermon.lociStories[idx] ? sermon.lociStories[idx] : '이 공간의 연상 스토리가 비어 있습니다. 암기 학습기의 기억의 궁전 탭에서 사물들을 연결하는 재미있는 이야기를 적어보세요.';
+      el.detailsStoryBox.textContent = storyText;
+
+      // Update Transition Bridges
+      el.detailsBridgeBox.innerHTML = '';
+      if (idx > 0) {
+        const prevText = sermon.paragraphs[idx - 1] || '';
+        const prevSentences = prevText.split(/[.!?]+/).map(s => s.trim()).filter(s => s);
+        const lastSentence = prevSentences.length > 0 ? prevSentences[prevSentences.length - 1] + '.' : '이전 끝';
+        
+        const bridgePrev = document.createElement('div');
+        bridgePrev.innerHTML = `이전 문단 꼬리 힌트: <strong style="color:var(--text-primary);">"... ${escapeHTML(lastSentence)}"</strong>`;
+        el.detailsBridgeBox.appendChild(bridgePrev);
+      }
+      if (idx < sermon.paragraphs.length - 1) {
+        const nextText = sermon.paragraphs[idx + 1] || '';
+        const nextSentences = nextText.split(/[.!?]+/).map(s => s.trim()).filter(s => s);
+        const firstSentence = nextSentences.length > 0 ? nextSentences[0] + '.' : '다음 시작';
+        
+        const bridgeNext = document.createElement('div');
+        bridgeNext.innerHTML = `다음 문단 머리 힌트: <strong style="color:var(--text-primary);">"${escapeHTML(firstSentence)} ..."</strong>`;
+        el.detailsBridgeBox.appendChild(bridgeNext);
+      }
+
+      if (el.detailsBridgeBox.children.length === 0) {
+        el.detailsBridgeBox.textContent = '첫 문단 또는 마지막 문단이라 연결다리가 존재하지 않습니다.';
+      }
+    }
+
+    function escapeHTML(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
